@@ -51,7 +51,7 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         ModelPartData root = data.getRoot();
         ModelPartData bodyData = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-3f, -3f, -1f, 6, 3, 3).uv(18, 0).cuboid(-1f, -7f, 0f, 2, 4, 2),
                 ModelTransform.pivot(0f, 0f, 0f));
-        ModelPartData chestData = bodyData.addChild("chest", ModelPartBuilder.create().uv(26, 0).cuboid(-4f, -9f, -2f, 8, 9, 4),
+        ModelPartData chestData = bodyData.addChild("chest", ModelPartBuilder.create().uv(26, 0).cuboid(-4f, -9f, -2f, 8, 9, 4).uv(96, 17).cuboid(-0.5f, -8f, 2f, 1, 1, 3).uv(104, 17).cuboid(-0.5f, -5f, 2f, 1, 1, 3).uv(112, 17).cuboid(-0.5f, -2f, 2f, 1, 1, 3),
                 ModelTransform.pivot(0f, -7f, 0f));
         ModelPartData neckData = chestData.addChild("neck", ModelPartBuilder.create().uv(50, 0).cuboid(-1f, -3f, -1f, 2, 3, 2),
                 ModelTransform.pivot(0f, -9f, 0f));
@@ -63,9 +63,9 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
                 ModelTransform.pivot(0f, 12f, 0f));
         ModelPartData rightHandData = rightForearmData.addChild("right_hand", ModelPartBuilder.create().uv(106, 0).cuboid(-1f, 0f, -1f, 2, 3, 2),
                 ModelTransform.pivot(0f, 13f, 0f));
-        ModelPartData rightFinger0Data = rightHandData.addChild("right_finger0", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1),
+        ModelPartData rightFinger0Data = rightHandData.addChild("right_finger0", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1).uv(120, 17).cuboid(-0.5f, 5f, -0.5f, 1, 4, 1),
                 ModelTransform.pivot(0f, 3f, -1f));
-        ModelPartData rightFinger1Data = rightHandData.addChild("right_finger1", ModelPartBuilder.create().uv(118, 0).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1),
+        ModelPartData rightFinger1Data = rightHandData.addChild("right_finger1", ModelPartBuilder.create().uv(118, 0).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1).uv(120, 17).cuboid(-0.5f, 5f, -0.5f, 1, 4, 1),
                 ModelTransform.pivot(0f, 3f, 0.5f));
         ModelPartData rightLegData = root.addChild("right_leg", ModelPartBuilder.create().uv(0, 17).cuboid(-1f, 0f, -1f, 2, 12, 2),
                 ModelTransform.pivot(-2f, 0f, 0f));
@@ -79,9 +79,9 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
                 ModelTransform.pivot(0f, 12f, 0f));
         ModelPartData leftHandData = leftForearmData.addChild("left_hand", ModelPartBuilder.create().uv(48, 17).cuboid(-1f, 0f, -1f, 2, 3, 2),
                 ModelTransform.pivot(0f, 13f, 0f));
-        ModelPartData leftFinger0Data = leftHandData.addChild("left_finger0", ModelPartBuilder.create().uv(56, 17).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1),
+        ModelPartData leftFinger0Data = leftHandData.addChild("left_finger0", ModelPartBuilder.create().uv(56, 17).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1).uv(120, 17).cuboid(-0.5f, 5f, -0.5f, 1, 4, 1),
                 ModelTransform.pivot(0f, 3f, -1f));
-        ModelPartData leftFinger1Data = leftHandData.addChild("left_finger1", ModelPartBuilder.create().uv(60, 17).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1),
+        ModelPartData leftFinger1Data = leftHandData.addChild("left_finger1", ModelPartBuilder.create().uv(60, 17).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1).uv(120, 17).cuboid(-0.5f, 5f, -0.5f, 1, 4, 1),
                 ModelTransform.pivot(0f, 3f, 0.5f));
         ModelPartData leftLegData = root.addChild("left_leg", ModelPartBuilder.create().uv(64, 17).cuboid(-1f, 0f, -1f, 2, 12, 2),
                 ModelTransform.pivot(2f, 0f, 0f));
