@@ -43,21 +43,23 @@ public class StalkerEntity extends HostileEntity {
     // Плавные переходы между анимациями (используются только на клиенте)
     public float chase, prevChase, stare, prevStare, smash, prevSmash, scream, prevScream;
     private int screamCooldown;
+    private int vanishTimer; // тиков до исчезновения после скримера
     private boolean enraged;
     private int stareTicks;
 
     public StalkerEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
-        this.experiencePoints = 20;
+        this.experiencePoints = 100;
     }
 
     public static DefaultAttributeContainer.Builder createStalkerAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 80)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 8)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 300)
+                .add(EntityAttributes.GENERIC_ARMOR, 10)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 16)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.6)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)
                 .add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.0);
     }
 
@@ -115,6 +117,13 @@ public class StalkerEntity extends HostileEntity {
     protected void mobTick() {
         super.mobTick();
         if (screamCooldown > 0) screamCooldown--;
+        if (vanishTimer > 0 && --vanishTimer == 0) {
+            ((ServerWorld) getWorld()).spawnParticles(ParticleTypes.LARGE_SMOKE,
+                    getX(), getY() + 1.5, getZ(), 60, 0.3, 1.0, 0.3, 0.02);
+            playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.5f, 0.5f);
+            discard();
+            return;
+        }
         navigateObstacles();
         PlayerEntity player = getTarget() instanceof PlayerEntity p ? p : null;
 
@@ -245,7 +254,8 @@ public class StalkerEntity extends HostileEntity {
         @Override
         public void start() {
             timer = 0;
-            screamCooldown = 900; // не чаще раза в 45 секунд
+            screamCooldown = 900;
+            vanishTimer = 700; // 35 секунд // не чаще раза в 45 секунд
             enraged = true;
             getNavigation().stop();
             setState(SCREAM);
