@@ -5,8 +5,8 @@
   "name": "Night Stalker",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.nightstalker.NightStalkerMod"],
-    "client": ["com.nightstalker.client.NightStalkerClient"]
+    "main": ["com.nightstalker.NightStalkerMod", "com.nightstalker.RandomSpawner"],
+    "client": ["com.nightstalker.client.NightStalkerClient", "com.nightstalker.client.Jumpscare"]
   },
   "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
 }
