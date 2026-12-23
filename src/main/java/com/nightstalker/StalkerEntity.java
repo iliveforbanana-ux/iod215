@@ -156,7 +156,7 @@ public class StalkerEntity extends HostileEntity {
         @Override
         public boolean canStart() {
             return screamCooldown == 0 && getTarget() instanceof PlayerEntity p
-                    && distanceTo(p) < 4 && canSee(p);
+                    && distanceTo(p) < 15 && canSee(p);
         }
 
         @Override
