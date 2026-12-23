@@ -196,7 +196,7 @@ public class StalkerEntity extends HostileEntity {
     }
 
     @Override
-    public int getMinAmbientSoundChance() { return 140; }
+    public int getMinAmbientSoundDelay() { return 140; }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_WARDEN_HURT; }
