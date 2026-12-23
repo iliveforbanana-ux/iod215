@@ -36,7 +36,7 @@ public class Jumpscare implements ClientModInitializer {
                 || player.isCreative() || player.isSpectator()) return;
 
         for (StalkerEntity stalker : client.world.getEntitiesByClass(StalkerEntity.class,
-                player.getBoundingBox().expand(6),
+                        player.getBoundingBox().expand(20),
                 e -> e.isAlive() && e.getState() == StalkerEntity.SCREAM && player.canSee(e))) {
             active = true;
             Vec3d to = stalker.getPos().add(0, 2.3, 0).subtract(player.getEyePos());
