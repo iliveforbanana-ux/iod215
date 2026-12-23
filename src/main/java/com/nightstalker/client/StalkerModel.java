@@ -105,6 +105,8 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         float stare = MathHelper.lerp(delta, e.prevStare, e.stare);
         float smash = MathHelper.lerp(delta, e.prevSmash, e.smash);
 
+        float scream = MathHelper.lerp(delta, e.prevScream, e.scream);
+
         float walk = Math.min(limbDistance, 1.0f);
         float phase = limbAngle * 0.55f;
         float sin = MathHelper.sin(phase);
@@ -112,7 +114,7 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         float breath = MathHelper.sin(time * 0.07f);
 
         // Корпус: дыхание, сутулость, рывок вперёд при погоне
-        float lean = 0.08f + 0.5f * chase + 0.2f * smash;
+        float lean = 0.08f + 0.5f * chase + 0.2f * smash + 0.35f * scream;
         body.pitch = lean * 0.6f;
         body.roll = sin * walk * 0.08f;
         chest.pitch = lean * 0.4f + breath * 0.03f;
@@ -125,12 +127,18 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         head.roll = 0.22f + 0.55f * stare + breath * 0.04f;
 
         // Редкие судорожные подёргивания (плавный всплеск)
-        float t = (time + e.getId() * 13) % 90;
+        float t = (time + e.getId() * 13) % 55;
         if (t < 8) {
             float jerk = MathHelper.sin(t / 8f * MathHelper.PI);
             head.roll += MathHelper.sin(t * 2.2f) * jerk * 0.3f;
             chest.roll += jerk * 0.08f;
         }
+
+        // Крик: голова вытягивается и бешено трясётся
+        head.yScale = 1 + 0.4f * scream;
+        head.yaw += MathHelper.sin(time * 3.1f) * 0.25f * scream;
+        head.roll += MathHelper.sin(time * 2.3f) * 0.4f * scream;
+        chest.roll += MathHelper.sin(time * 2.7f) * 0.05f * scream;
 
         // Ноги: длинный крадущийся шаг с заметным сгибом колен
         rightLeg.pitch = sin * walk * (0.7f + 0.3f * chase);
@@ -142,6 +150,14 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
 
         arm(rightArm, rightForearm, 1, -sin, walk, chase, time);
         arm(leftArm, leftForearm, -1, sin, walk, chase, time);
+
+        // Крик: руки раскинуты, будто сейчас схватит
+        rightArm.pitch = MathHelper.lerp(scream, rightArm.pitch, -1.1f);
+        leftArm.pitch = MathHelper.lerp(scream, leftArm.pitch, -1.1f);
+        rightArm.roll = MathHelper.lerp(scream, rightArm.roll, 1.0f);
+        leftArm.roll = MathHelper.lerp(scream, leftArm.roll, -1.0f);
+        rightForearm.pitch -= 0.8f * scream;
+        leftForearm.pitch -= 0.8f * scream;
 
         // Замах и удар (атака и ломание блоков)
         if (handSwingProgress > 0 || smash > 0.01f) {

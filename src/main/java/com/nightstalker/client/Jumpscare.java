@@ -2,80 +2,54 @@ package com.nightstalker.client;
 
 import com.nightstalker.StalkerEntity;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
+/** Во время крика плавно разворачивает камеру на монстра. Потом отпускает. */
 public class Jumpscare implements ClientModInitializer {
-    // # кожа, o тень, пробел - чёрные глаза и рот
-    private static final String[] FACE = {
-            "##########",
-            "##########",
-            "#oo####oo#",
-            "#   ##   #",
-            "#   ##   #",
-            "#   ##   #",
-            "####oo####",
-            "##o    o##",
-            "##      ##",
-            "##      ##",
-            "##o    o##",
-            "###oooo###"
-    };
-    private int ticks, cooldown;
+    private long lastFrame;
+    private boolean active;
 
     @Override
     public void onInitializeClient() {
-        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
-        HudRenderCallback.EVENT.register((context, counter) -> render(context));
+        WorldRenderEvents.END.register(context -> turnCamera());
+        HudRenderCallback.EVENT.register((context, counter) -> {
+            if (!active) return;
+            int alpha = 30 + (int) (25 * Math.sin(System.currentTimeMillis() / 40.0));
+            context.fill(0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight(),
+                    (alpha << 24) | 0x300000);
+        });
     }
 
-    private void tick(MinecraftClient client) {
-        if (client.world == null || client.player == null) {
-            ticks = 0;
-            cooldown = 0;
-            return;
-        }
-        if (client.isPaused()) return;
-        if (ticks > 0) ticks--;
-        if (cooldown > 0) {
-            cooldown--;
-            return;
-        }
-        if (client.player.isCreative() || client.player.isSpectator()) return;
+    private void turnCamera() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        ClientPlayerEntity player = client.player;
+        long now = System.nanoTime();
+        float seconds = Math.min((now - lastFrame) / 1.0e9f, 0.05f);
+        lastFrame = now;
+        active = false;
+        if (client.world == null || player == null || client.isPaused()
+                || player.isCreative() || player.isSpectator()) return;
 
-        boolean close = !client.world.getEntitiesByClass(StalkerEntity.class,
-                client.player.getBoundingBox().expand(3.5),
-                e -> e.getState() == StalkerEntity.CHASE && client.player.canSee(e)).isEmpty();
-        if (close) {
-            ticks = 25;       // чуть больше секунды на экране
-            cooldown = 1200;  // не чаще раза в минуту
-            client.player.playSound(SoundEvents.ENTITY_ENDERMAN_SCREAM, 1.0f, 0.5f);
-            client.player.playSound(SoundEvents.ENTITY_GHAST_SCREAM, 1.0f, 0.6f);
-        }
-    }
-
-    private void render(DrawContext context) {
-        if (ticks <= 0) return;
-        int w = context.getScaledWindowWidth();
-        int h = context.getScaledWindowHeight();
-        context.fill(0, 0, w, h, 0xFF000000);
-
-        int size = Math.max(1, h / 10);
-        int shake = (int) (Math.random() * size) - size / 2;
-        int left = (w - size * 10) / 2 + shake;
-        int top = (h - size * 12) / 2 + shake;
-
-        for (int row = 0; row < FACE.length; row++) {
-            for (int col = 0; col < 10; col++) {
-                char c = FACE[row].charAt(col);
-                if (c == ' ') continue;
-                int color = c == 'o' ? 0xFF2A1D20 : ((row + col) % 3 == 0 ? 0xFF5A474A : 0xFF4E3E40);
-                context.fill(left + col * size, top + row * size,
-                        left + (col + 1) * size, top + (row + 1) * size, color);
-            }
+        for (StalkerEntity stalker : client.world.getEntitiesByClass(StalkerEntity.class,
+                player.getBoundingBox().expand(6),
+                e -> e.isAlive() && e.getState() == StalkerEntity.SCREAM && player.canSee(e))) {
+            active = true;
+            Vec3d to = stalker.getPos().add(0, 2.3, 0).subtract(player.getEyePos());
+            float yaw = (float) (MathHelper.atan2(to.z, to.x) * 180 / Math.PI) - 90;
+            float pitch = (float) -(MathHelper.atan2(to.y, to.horizontalLength()) * 180 / Math.PI);
+            float step = 1 - (float) Math.exp(-14 * seconds); // быстрый, но плавный рывок
+            float newYaw = MathHelper.lerpAngleDegrees(step, player.getYaw(), yaw);
+            float newPitch = MathHelper.lerp(step, player.getPitch(), pitch);
+            player.setYaw(newYaw);
+            player.setPitch(newPitch);
+            player.prevYaw = newYaw;
+            player.prevPitch = newPitch;
+            break;
         }
     }
 }
