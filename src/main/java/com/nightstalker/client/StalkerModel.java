@@ -159,6 +159,39 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         rightForearm.pitch -= 0.8f * scream;
         leftForearm.pitch -= 0.8f * scream;
 
+        float crouch = MathHelper.lerp(delta, e.prevCrouch, e.crouch);
+        float crawl = MathHelper.lerp(delta, e.prevCrawl, e.crawl);
+        float climb = MathHelper.lerp(delta, e.prevClimb, e.climb);
+
+        // Пригнулся: колени согнуты, таз опущен
+        root.pivotY += 12 * crouch;
+        body.pitch += 0.3f * crouch;
+        head.pitch -= 0.3f * crouch;
+        rightLeg.pitch -= 1.2f * crouch;
+        leftLeg.pitch -= 1.2f * crouch;
+        rightShin.pitch += 2.0f * crouch;
+        leftShin.pitch += 2.0f * crouch;
+
+        // Ползёт: тело почти лежит, руки загребают вперёд
+        float paw = MathHelper.sin(phase) * 0.35f * walk;
+        root.pivotY += 18 * crawl;
+        body.pitch = MathHelper.lerp(crawl, body.pitch, 1.1f);
+        chest.pitch = MathHelper.lerp(crawl, chest.pitch, 0.4f);
+        head.pitch = MathHelper.lerp(crawl, head.pitch, -1.3f);
+        rightLeg.pitch = MathHelper.lerp(crawl, rightLeg.pitch, 1.45f + paw * 0.3f);
+        leftLeg.pitch = MathHelper.lerp(crawl, leftLeg.pitch, 1.45f - paw * 0.3f);
+        rightShin.pitch = MathHelper.lerp(crawl, rightShin.pitch, 0.1f);
+        leftShin.pitch = MathHelper.lerp(crawl, leftShin.pitch, 0.1f);
+        rightArm.pitch = MathHelper.lerp(crawl, rightArm.pitch, -2.7f + paw);
+        leftArm.pitch = MathHelper.lerp(crawl, leftArm.pitch, -2.7f - paw);
+
+        // Лезет по стене: руки по очереди тянутся вверх
+        float grab = MathHelper.sin(time * 0.8f);
+        rightArm.pitch = MathHelper.lerp(climb, rightArm.pitch, -2.6f + grab * 0.5f);
+        leftArm.pitch = MathHelper.lerp(climb, leftArm.pitch, -2.6f - grab * 0.5f);
+        rightLeg.pitch = MathHelper.lerp(climb, rightLeg.pitch, -0.6f - grab * 0.5f);
+        leftLeg.pitch = MathHelper.lerp(climb, leftLeg.pitch, -0.6f + grab * 0.5f);
+
         // Замах и удар (атака и ломание блоков)
         if (handSwingProgress > 0 || smash > 0.01f) {
             float hit = MathHelper.sin(handSwingProgress * MathHelper.PI);

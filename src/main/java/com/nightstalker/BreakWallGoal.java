@@ -40,21 +40,31 @@ public class BreakWallGoal extends Goal {
             stuck = 0;
             return false;
         }
-        // Пути нет: прём прямо на игрока, пока не упрёмся в преграду
-        if (mob.getNavigation().isIdle()) {
-            mob.getMoveControl().moveTo(target.getX(), target.getY(), target.getZ(), 1.0);
-        }
         if (++stuck < 8) return false;
         pos = findObstacle(target);
         return pos != null;
     }
 
     private BlockPos findObstacle(LivingEntity target) {
+        // Игрок прямо снизу или сверху: копает пол или потолок
+        double dx = target.getX() - mob.getX();
+        double dz = target.getZ() - mob.getZ();
+        double dy0 = target.getY() - mob.getY();
+        if (dx * dx + dz * dz < 9) {
+            BlockPos vertical = dy0 < -2 ? mob.getBlockPos().down()
+                    : dy0 > 2 ? BlockPos.ofFloored(mob.getX(), mob.getBoundingBox().maxY + 0.3, mob.getZ())
+                    : null;
+            if (vertical != null && breakable(vertical)) return vertical;
+        }
+        // Выше игрока не достать: лучше лезть по стене
+        if (dy0 > 1.5) return null;
+
         Vec3d dir = target.getPos().subtract(mob.getPos()).multiply(1, 0, 1).normalize();
         Box ahead = mob.getBoundingBox().offset(dir.multiply(0.6));
         int feet = mob.getBlockY();
         // Сначала уровень головы и груди, потом ноги
         for (int dy : new int[]{1, 2, 0}) {
+            if (dy >= mob.getHeight()) continue;
             for (BlockPos p : BlockPos.iterate(
                     BlockPos.ofFloored(ahead.minX, feet + dy, ahead.minZ),
                     BlockPos.ofFloored(ahead.maxX, feet + dy, ahead.maxZ))) {

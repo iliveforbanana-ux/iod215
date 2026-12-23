@@ -2,6 +2,11 @@ package com.nightstalker;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.world.GameRules;
+import net.minecraft.util.math.Box;
+import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.EntityPose;
+import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.*;
@@ -30,6 +35,10 @@ public class StalkerEntity extends HostileEntity {
     public static final int CALM = 0, STARE = 1, CHASE = 2, BREAK = 3, SCREAM = 4;
     private static final TrackedData<Integer> STATE =
             DataTracker.registerData(StalkerEntity.class, TrackedDataHandlerRegistry.INTEGER);
+
+    private static final TrackedData<Boolean> CLIMBING =
+            DataTracker.registerData(StalkerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    public float crouch, prevCrouch, crawl, prevCrawl, climb, prevClimb;
 
     // Плавные переходы между анимациями (используются только на клиенте)
     public float chase, prevChase, stare, prevStare, smash, prevSmash, scream, prevScream;
@@ -64,6 +73,7 @@ public class StalkerEntity extends HostileEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(STATE, CALM);
+        builder.add(CLIMBING, false);
     }
 
     public int getState() { return dataTracker.get(STATE); }
@@ -90,6 +100,10 @@ public class StalkerEntity extends HostileEntity {
         if (getWorld().isClient) {
             int s = getState();
             prevChase = chase; prevStare = stare; prevSmash = smash; prevScream = scream;
+            prevCrouch = crouch; prevCrawl = crawl; prevClimb = climb;
+            crouch += ((getPose() == EntityPose.CROUCHING ? 1 : 0) - crouch) * 0.3f;
+            crawl += ((getPose() == EntityPose.SWIMMING ? 1 : 0) - crawl) * 0.3f;
+            climb += ((dataTracker.get(CLIMBING) ? 1 : 0) - climb) * 0.3f;
             scream += ((s == SCREAM ? 1 : 0) - scream) * 0.45f;
             chase += ((s == CHASE ? 1 : 0) - chase) * 0.15f;
             stare += ((s == STARE ? 1 : 0) - stare) * 0.08f;
@@ -101,6 +115,7 @@ public class StalkerEntity extends HostileEntity {
     protected void mobTick() {
         super.mobTick();
         if (screamCooldown > 0) screamCooldown--;
+        navigateObstacles();
         PlayerEntity player = getTarget() instanceof PlayerEntity p ? p : null;
 
         if (getTarget() == null) {
@@ -130,6 +145,69 @@ public class StalkerEntity extends HostileEntity {
                 playSound(SoundEvents.ENTITY_WARDEN_HEARTBEAT, 1.5f, 0.8f);
             }
         }
+    }
+
+    /** Пролезает, карабкается и перепрыгивает. */
+    private void navigateObstacles() {
+        Entity target = getTarget();
+        boolean hunting = target != null && (getState() == CHASE || getState() == BREAK);
+        Vec3d dir = hunting
+                ? target.getPos().subtract(getPos()).multiply(1, 0, 1).normalize()
+                : getRotationVector().multiply(1, 0, 1).normalize();
+
+        // Поза по высоте прохода: в полный рост, пригнувшись или ползком
+        double here = tallestFit(Vec3d.ZERO);
+        double ahead = tallestFit(dir.multiply(0.7));
+        double height = here == 0 ? 0.9 : (ahead == 0 ? here : Math.min(here, ahead));
+        EntityPose pose = height > 2 ? EntityPose.STANDING
+                : height > 1 ? EntityPose.CROUCHING : EntityPose.SWIMMING;
+        if (getPose() != pose) setPose(pose);
+
+        // По стене лезет, если игрок выше или стену не сломать
+        boolean canBreak = getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
+        dataTracker.set(CLIMBING, hunting && horizontalCollision && getState() != BREAK
+                && (target.getY() > getY() + 1.5 || !canBreak));
+
+        if (!hunting || getState() != CHASE) return;
+
+        // Нет пути: идёт прямо на игрока
+        Path path = getNavigation().getCurrentPath();
+        if (getNavigation().isIdle() || path == null) {
+            getMoveControl().moveTo(target.getX(), target.getY(), target.getZ(), 1.3);
+        }
+
+        // Яма или вода впереди: прыгает через неё
+        double dist = distanceTo(target);
+        if (isOnGround() && dist > 3 && dist < 16 && target.getY() > getY() - 2) {
+            BlockPos edge = BlockPos.ofFloored(getPos().add(dir.multiply(1.2)));
+            boolean gap = true;
+            for (int down = 1; down <= 3; down++) {
+                BlockPos p = edge.down(down);
+                if (!getWorld().getBlockState(p).getCollisionShape(getWorld(), p).isEmpty()) gap = false;
+            }
+            if (gap) setVelocity(dir.x * 0.9, 0.55, dir.z * 0.9);
+        }
+    }
+
+    private double tallestFit(Vec3d offset) {
+        for (double h : new double[]{2.9, 1.8, 0.9}) {
+            Box box = new Box(getX() - 0.34, getY() + 0.01, getZ() - 0.34,
+                    getX() + 0.34, getY() + h, getZ() + 0.34).offset(offset);
+            if (getWorld().isSpaceEmpty(this, box)) return h;
+        }
+        return 0;
+    }
+
+    @Override
+    protected EntityDimensions getBaseDimensions(EntityPose pose) {
+        if (pose == EntityPose.CROUCHING) return EntityDimensions.changing(0.7f, 1.8f).withEyeHeight(1.55f);
+        if (pose == EntityPose.SWIMMING) return EntityDimensions.changing(0.7f, 0.9f).withEyeHeight(0.7f);
+        return super.getBaseDimensions(pose);
+    }
+
+    @Override
+    public boolean isClimbing() {
+        return dataTracker.get(CLIMBING);
     }
 
     private boolean isWatchedBy(PlayerEntity player) {

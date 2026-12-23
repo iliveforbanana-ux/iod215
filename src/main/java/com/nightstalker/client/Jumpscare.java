@@ -39,7 +39,7 @@ public class Jumpscare implements ClientModInitializer {
                         player.getBoundingBox().expand(20),
                 e -> e.isAlive() && e.getState() == StalkerEntity.SCREAM && player.canSee(e))) {
             active = true;
-            Vec3d to = stalker.getPos().add(0, 2.3, 0).subtract(player.getEyePos());
+            Vec3d to = stalker.getPos().add(0, stalker.getHeight() * 0.8, 0).subtract(player.getEyePos());
             float yaw = (float) (MathHelper.atan2(to.z, to.x) * 180 / Math.PI) - 90;
             float pitch = (float) -(MathHelper.atan2(to.y, to.horizontalLength()) * 180 / Math.PI);
             float step = 1 - (float) Math.exp(-14 * seconds); // быстрый, но плавный рывок
