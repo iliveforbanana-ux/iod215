@@ -49,46 +49,101 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
     public static TexturedModelData getTexturedModelData() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData bodyData = root.addChild("body", ModelPartBuilder.create().uv(0, 0).cuboid(-3f, -3f, -1f, 6, 3, 3).uv(18, 0).cuboid(-1f, -7f, 0f, 2, 4, 2),
-                ModelTransform.pivot(0f, 0f, 0f));
-        ModelPartData chestData = bodyData.addChild("chest", ModelPartBuilder.create().uv(26, 0).cuboid(-4f, -9f, -2f, 8, 9, 4).uv(96, 17).cuboid(-0.5f, -8f, 2f, 1, 1, 3).uv(104, 17).cuboid(-0.5f, -5f, 2f, 1, 1, 3).uv(112, 17).cuboid(-0.5f, -2f, 2f, 1, 1, 3),
-                ModelTransform.pivot(0f, -7f, 0f));
-        ModelPartData neckData = chestData.addChild("neck", ModelPartBuilder.create().uv(50, 0).cuboid(-1f, -3f, -1f, 2, 3, 2),
+        ModelPartData bodyData = root.addChild("body", ModelPartBuilder.create()
+                .uv(0, 0).cuboid(-3f, -2f, -1.5f, 6, 3, 3)
+                .uv(18, 0).cuboid(-2f, 1f, -1f, 4, 1, 2)
+                .uv(30, 0).cuboid(-1f, -6f, -0.5f, 2, 4, 2, new Dilation(0.2f))
+                .uv(38, 0).cuboid(-1f, 0f, -1f, 2, 1, 2),
                 ModelTransform.pivot(0f, -9f, 0f));
-        ModelPartData headData = neckData.addChild("head", ModelPartBuilder.create().uv(58, 0).cuboid(-4f, -9f, -4f, 8, 9, 8),
-                ModelTransform.pivot(0f, -2f, 0f));
-        ModelPartData rightArmData = chestData.addChild("right_arm", ModelPartBuilder.create().uv(90, 0).cuboid(-1f, -1f, -1f, 2, 13, 2),
+        ModelPartData chestData = bodyData.addChild("chest", ModelPartBuilder.create()
+                .uv(46, 0).cuboid(-4f, -9f, -2f, 8, 6, 4)
+                .uv(70, 0).cuboid(-3f, -3f, -1.5f, 6, 3, 3),
+                ModelTransform.pivot(0f, -6f, 0f));
+        ModelPartData neckData = chestData.addChild("neck", ModelPartBuilder.create()
+                .uv(88, 0).cuboid(-1f, -2f, -1f, 2, 3, 2),
+                ModelTransform.pivot(0f, -9f, -0.5f));
+        ModelPartData headData = neckData.addChild("head", ModelPartBuilder.create()
+                .uv(96, 0).cuboid(-3.5f, -8.5f, -4f, 7, 6, 7)
+                .uv(0, 13).cuboid(-2.5f, -2.5f, -4f, 5, 3, 4),
+                ModelTransform.pivot(0f, -1f, -1f));
+        ModelPartData rightArmData = chestData.addChild("right_arm", ModelPartBuilder.create()
+                .uv(18, 13).cuboid(-1f, -0.5f, -1f, 2, 13, 2),
                 ModelTransform.pivot(-5f, -8f, 0f));
-        ModelPartData rightForearmData = rightArmData.addChild("right_forearm", ModelPartBuilder.create().uv(98, 0).cuboid(-1f, 0f, -1f, 2, 13, 2),
-                ModelTransform.pivot(0f, 12f, 0f));
-        ModelPartData rightHandData = rightForearmData.addChild("right_hand", ModelPartBuilder.create().uv(106, 0).cuboid(-1f, 0f, -1f, 2, 3, 2),
+        ModelPartData rightForearmData = rightArmData.addChild("right_forearm", ModelPartBuilder.create()
+                .uv(26, 13).cuboid(-1f, 0f, -1f, 2, 10, 2, new Dilation(-0.1f))
+                .uv(34, 13).cuboid(-1f, -0.5f, -1f, 2, 2, 2, new Dilation(0.15f)),
+                ModelTransform.pivot(0f, 12.5f, 0f));
+        ModelPartData rightHandData = rightForearmData.addChild("right_hand", ModelPartBuilder.create()
+                .uv(42, 13).cuboid(-1f, 0f, -1f, 2, 3, 2, new Dilation(-0.05f)),
+                ModelTransform.pivot(0f, 10f, 0f));
+        ModelPartData rightFinger0Data = rightHandData.addChild("right_finger0", ModelPartBuilder.create()
+                .uv(50, 13).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.05f)),
+                ModelTransform.of(-0.3f, 3f, -0.9f, -0.12f, 0f, -0.08f));
+        ModelPartData rightTip0Data = rightFinger0Data.addChild("right_tip0", ModelPartBuilder.create()
+                .uv(54, 13).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.12f)),
+                ModelTransform.of(0f, 3f, 0f, -0.3f, 0f, 0.3f));
+        ModelPartData rightFinger1Data = rightHandData.addChild("right_finger1", ModelPartBuilder.create()
+                .uv(58, 13).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.05f)),
+                ModelTransform.of(-0.3f, 3f, 0.7f, -0.12f, 0f, -0.08f));
+        ModelPartData rightTip1Data = rightFinger1Data.addChild("right_tip1", ModelPartBuilder.create()
+                .uv(62, 13).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.12f)),
+                ModelTransform.of(0f, 3f, 0f, -0.3f, 0f, 0.3f));
+        ModelPartData rightThumbData = rightHandData.addChild("right_thumb", ModelPartBuilder.create()
+                .uv(66, 13).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.1f)),
+                ModelTransform.of(1f, 1f, -0.5f, -0.25f, 0f, -0.3f));
+        ModelPartData rightLegData = root.addChild("right_leg", ModelPartBuilder.create()
+                .uv(70, 13).cuboid(-1f, 0f, -1f, 2, 13, 2)
+                .uv(78, 13).cuboid(-1f, 0f, -1f, 2, 6, 2, new Dilation(0.15f)),
+                ModelTransform.of(-2f, -9f, 0f, 0f, 0f, 0.06f));
+        ModelPartData rightShinData = rightLegData.addChild("right_shin", ModelPartBuilder.create()
+                .uv(86, 13).cuboid(-1f, 0f, -1f, 2, 18, 2, new Dilation(-0.1f))
+                .uv(94, 13).cuboid(-1f, -1f, -1f, 2, 2, 2, new Dilation(0.2f)),
                 ModelTransform.pivot(0f, 13f, 0f));
-        ModelPartData rightFinger0Data = rightHandData.addChild("right_finger0", ModelPartBuilder.create().uv(114, 0).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1).uv(120, 17).cuboid(-0.5f, 5f, -0.5f, 1, 4, 1),
-                ModelTransform.pivot(0f, 3f, -1f));
-        ModelPartData rightFinger1Data = rightHandData.addChild("right_finger1", ModelPartBuilder.create().uv(118, 0).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1).uv(120, 17).cuboid(-0.5f, 5f, -0.5f, 1, 4, 1),
-                ModelTransform.pivot(0f, 3f, 0.5f));
-        ModelPartData rightLegData = root.addChild("right_leg", ModelPartBuilder.create().uv(0, 17).cuboid(-1f, 0f, -1f, 2, 12, 2),
-                ModelTransform.pivot(-2f, 0f, 0f));
-        ModelPartData rightShinData = rightLegData.addChild("right_shin", ModelPartBuilder.create().uv(8, 17).cuboid(-1f, 0f, -1f, 2, 11, 2),
-                ModelTransform.pivot(0f, 12f, 0f));
-        ModelPartData rightFootData = rightShinData.addChild("right_foot", ModelPartBuilder.create().uv(16, 17).cuboid(-1.5f, 0f, -4f, 3, 1, 5),
-                ModelTransform.pivot(0f, 11f, 0f));
-        ModelPartData leftArmData = chestData.addChild("left_arm", ModelPartBuilder.create().uv(32, 17).cuboid(-1f, -1f, -1f, 2, 13, 2),
+        ModelPartData rightFootData = rightShinData.addChild("right_foot", ModelPartBuilder.create()
+                .uv(102, 13).cuboid(-1.5f, 0f, -3f, 3, 2, 4)
+                .uv(116, 13).cuboid(-1.6f, 1f, -5f, 1, 1, 2, new Dilation(-0.04f))
+                .uv(122, 13).cuboid(-0.5f, 1f, -5f, 1, 1, 2, new Dilation(-0.04f))
+                .uv(0, 33).cuboid(0.6f, 1f, -5f, 1, 1, 2, new Dilation(-0.04f)),
+                ModelTransform.pivot(0f, 18f, 0f));
+        ModelPartData leftArmData = chestData.addChild("left_arm", ModelPartBuilder.create()
+                .uv(6, 33).cuboid(-1f, -0.5f, -1f, 2, 13, 2),
                 ModelTransform.pivot(5f, -8f, 0f));
-        ModelPartData leftForearmData = leftArmData.addChild("left_forearm", ModelPartBuilder.create().uv(40, 17).cuboid(-1f, 0f, -1f, 2, 13, 2),
-                ModelTransform.pivot(0f, 12f, 0f));
-        ModelPartData leftHandData = leftForearmData.addChild("left_hand", ModelPartBuilder.create().uv(48, 17).cuboid(-1f, 0f, -1f, 2, 3, 2),
+        ModelPartData leftForearmData = leftArmData.addChild("left_forearm", ModelPartBuilder.create()
+                .uv(14, 33).cuboid(-1f, 0f, -1f, 2, 10, 2, new Dilation(-0.1f))
+                .uv(22, 33).cuboid(-1f, -0.5f, -1f, 2, 2, 2, new Dilation(0.15f)),
+                ModelTransform.pivot(0f, 12.5f, 0f));
+        ModelPartData leftHandData = leftForearmData.addChild("left_hand", ModelPartBuilder.create()
+                .uv(30, 33).cuboid(-1f, 0f, -1f, 2, 3, 2, new Dilation(-0.05f)),
+                ModelTransform.pivot(0f, 10f, 0f));
+        ModelPartData leftFinger0Data = leftHandData.addChild("left_finger0", ModelPartBuilder.create()
+                .uv(38, 33).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.05f)),
+                ModelTransform.of(0.3f, 3f, -0.9f, -0.12f, 0f, 0.08f));
+        ModelPartData leftTip0Data = leftFinger0Data.addChild("left_tip0", ModelPartBuilder.create()
+                .uv(42, 33).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.12f)),
+                ModelTransform.of(0f, 3f, 0f, -0.3f, 0f, -0.3f));
+        ModelPartData leftFinger1Data = leftHandData.addChild("left_finger1", ModelPartBuilder.create()
+                .uv(46, 33).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.05f)),
+                ModelTransform.of(0.3f, 3f, 0.7f, -0.12f, 0f, 0.08f));
+        ModelPartData leftTip1Data = leftFinger1Data.addChild("left_tip1", ModelPartBuilder.create()
+                .uv(50, 33).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.12f)),
+                ModelTransform.of(0f, 3f, 0f, -0.3f, 0f, -0.3f));
+        ModelPartData leftThumbData = leftHandData.addChild("left_thumb", ModelPartBuilder.create()
+                .uv(54, 33).cuboid(-0.5f, 0f, -0.5f, 1, 3, 1, new Dilation(-0.1f)),
+                ModelTransform.of(-1f, 1f, -0.5f, -0.25f, 0f, 0.3f));
+        ModelPartData leftLegData = root.addChild("left_leg", ModelPartBuilder.create()
+                .uv(58, 33).cuboid(-1f, 0f, -1f, 2, 13, 2)
+                .uv(66, 33).cuboid(-1f, 0f, -1f, 2, 6, 2, new Dilation(0.15f)),
+                ModelTransform.of(2f, -9f, 0f, 0f, 0f, -0.06f));
+        ModelPartData leftShinData = leftLegData.addChild("left_shin", ModelPartBuilder.create()
+                .uv(74, 33).cuboid(-1f, 0f, -1f, 2, 18, 2, new Dilation(-0.1f))
+                .uv(82, 33).cuboid(-1f, -1f, -1f, 2, 2, 2, new Dilation(0.2f)),
                 ModelTransform.pivot(0f, 13f, 0f));
-        ModelPartData leftFinger0Data = leftHandData.addChild("left_finger0", ModelPartBuilder.create().uv(56, 17).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1).uv(120, 17).cuboid(-0.5f, 5f, -0.5f, 1, 4, 1),
-                ModelTransform.pivot(0f, 3f, -1f));
-        ModelPartData leftFinger1Data = leftHandData.addChild("left_finger1", ModelPartBuilder.create().uv(60, 17).cuboid(-0.5f, 0f, -0.5f, 1, 5, 1).uv(120, 17).cuboid(-0.5f, 5f, -0.5f, 1, 4, 1),
-                ModelTransform.pivot(0f, 3f, 0.5f));
-        ModelPartData leftLegData = root.addChild("left_leg", ModelPartBuilder.create().uv(64, 17).cuboid(-1f, 0f, -1f, 2, 12, 2),
-                ModelTransform.pivot(2f, 0f, 0f));
-        ModelPartData leftShinData = leftLegData.addChild("left_shin", ModelPartBuilder.create().uv(72, 17).cuboid(-1f, 0f, -1f, 2, 11, 2),
-                ModelTransform.pivot(0f, 12f, 0f));
-        ModelPartData leftFootData = leftShinData.addChild("left_foot", ModelPartBuilder.create().uv(80, 17).cuboid(-1.5f, 0f, -4f, 3, 1, 5),
-                ModelTransform.pivot(0f, 11f, 0f));
+        ModelPartData leftFootData = leftShinData.addChild("left_foot", ModelPartBuilder.create()
+                .uv(90, 33).cuboid(-1.5f, 0f, -3f, 3, 2, 4)
+                .uv(104, 33).cuboid(-1.6f, 1f, -5f, 1, 1, 2, new Dilation(-0.04f))
+                .uv(110, 33).cuboid(-0.5f, 1f, -5f, 1, 1, 2, new Dilation(-0.04f))
+                .uv(116, 33).cuboid(0.6f, 1f, -5f, 1, 1, 2, new Dilation(-0.04f)),
+                ModelTransform.pivot(0f, 18f, 0f));
         return TexturedModelData.of(data, 128, 128);
     }
 
@@ -124,7 +179,7 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         neck.pitch = -lean * 0.5f;
         head.yaw = headYaw * MathHelper.RADIANS_PER_DEGREE;
         head.pitch = headPitch * MathHelper.RADIANS_PER_DEGREE - lean * 0.5f;
-        head.roll = 0.22f + 0.55f * stare + breath * 0.04f;
+        head.roll = 0.08f + 0.55f * stare + breath * 0.04f;
 
         // Редкие судорожные подёргивания (плавный всплеск)
         float t = (time + e.getId() * 13) % 55;
@@ -164,7 +219,8 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         float climb = MathHelper.lerp(delta, e.prevClimb, e.climb);
 
         // Пригнулся: колени согнуты, таз опущен
-        root.pivotY += 12 * crouch;
+        root.pivotY += 14 * crouch;
+        chest.pitch += 0.35f * crouch;
         body.pitch += 0.3f * crouch;
         head.pitch -= 0.3f * crouch;
         rightLeg.pitch -= 1.2f * crouch;
@@ -174,7 +230,7 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
 
         // Ползёт: тело почти лежит, руки загребают вперёд
         float paw = MathHelper.sin(phase) * 0.35f * walk;
-        root.pivotY += 18 * crawl;
+        root.pivotY += 27 * crawl;
         body.pitch = MathHelper.lerp(crawl, body.pitch, 1.1f);
         chest.pitch = MathHelper.lerp(crawl, chest.pitch, 0.4f);
         head.pitch = MathHelper.lerp(crawl, head.pitch, -1.3f);
@@ -192,7 +248,18 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         rightLeg.pitch = MathHelper.lerp(climb, rightLeg.pitch, -0.6f - grab * 0.5f);
         leftLeg.pitch = MathHelper.lerp(climb, leftLeg.pitch, -0.6f + grab * 0.5f);
 
-        // Замах и удар (атака и ломание блоков)
+        // Поза из чертежа: колени чуть вперёд, голова наклонена
+        float stand = 1 - crawl;
+        root.pivotY += 0.5f * stand;
+        head.pitch += 0.25f * stand;
+        rightLeg.pitch -= 0.18f * stand;
+        leftLeg.pitch -= 0.18f * stand;
+        rightShin.pitch += 0.32f * stand;
+        leftShin.pitch += 0.32f * stand;
+        rightFoot.pitch -= 0.14f * stand;
+        leftFoot.pitch -= 0.14f * stand;
+
+        // Замах и удар
         if (handSwingProgress > 0 || smash > 0.01f) {
             float hit = MathHelper.sin(handSwingProgress * MathHelper.PI);
             float ready = -1.2f * smash;
