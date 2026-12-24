@@ -61,7 +61,7 @@ public class BreakWallGoal extends Goal {
 
         Vec3d dir = target.getPos().subtract(mob.getPos()).multiply(1, 0, 1).normalize();
         Box ahead = mob.getBoundingBox().offset(dir.multiply(0.6));
-        int feet = mob.getBlockY();
+        int feet = net.minecraft.util.math.MathHelper.floor(mob.getY() + 0.5);
         // Сначала уровень головы и груди, потом ноги
         for (int dy : new int[]{1, 2, 0}) {
             if (dy >= mob.getHeight()) continue;
@@ -69,11 +69,12 @@ public class BreakWallGoal extends Goal {
                     BlockPos.ofFloored(ahead.minX, feet + dy, ahead.minZ),
                     BlockPos.ofFloored(ahead.maxX, feet + dy, ahead.maxZ))) {
                 if (!breakable(p)) continue;
-                // Обычный блок под ногами можно перешагнуть, заборы нельзя
+                // Нижний блок оставляет, только если на него реально можно шагнуть в полный рост
                 VoxelShape shape = mob.getWorld().getBlockState(p).getCollisionShape(mob.getWorld(), p);
                 if (dy == 0 && shape.getMax(net.minecraft.util.math.Direction.Axis.Y) <= 1.0
                         && mob.getWorld().getBlockState(p.up()).getCollisionShape(mob.getWorld(), p.up()).isEmpty()
-                        && mob.getWorld().getBlockState(p.up(2)).getCollisionShape(mob.getWorld(), p.up(2)).isEmpty()) {
+                        && mob.getWorld().getBlockState(p.up(2)).getCollisionShape(mob.getWorld(), p.up(2)).isEmpty()
+                        && mob.getWorld().getBlockState(p.up(3)).getCollisionShape(mob.getWorld(), p.up(3)).isEmpty()) {
                     continue;
                 }
                 return p.toImmutable();

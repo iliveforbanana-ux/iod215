@@ -43,6 +43,8 @@ public class StalkerEntity extends HostileEntity {
     // Плавные переходы между анимациями (используются только на клиенте)
     public float chase, prevChase, stare, prevStare, smash, prevSmash, scream, prevScream;
     private int screamCooldown;
+    private boolean onWall;
+    private int ledgeTicks; // сколько тиков он переваливается через край
     private int vanishTimer; // тиков до исчезновения после скримера
     private boolean enraged;
     private int stareTicks;
@@ -174,8 +176,26 @@ public class StalkerEntity extends HostileEntity {
 
         // По стене лезет, если игрок выше или стену не сломать
         boolean canBreak = getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
-        dataTracker.set(CLIMBING, hunting && horizontalCollision && getState() != BREAK
-                && (target.getY() > getY() + 1.5 || !canBreak));
+        if (hunting && getState() == CHASE && horizontalCollision
+                && (target.getY() > getY() + 1.5 || !canBreak)) {
+            onWall = true;
+            ledgeTicks = 8;
+        }
+        if (!hunting || getState() != CHASE || target.getY() < getY() - 3) onWall = false;
+        dataTracker.set(CLIMBING, onWall);
+        if (onWall) {
+            // Начав лезть, не отцепляется, пока не перевалится через край
+            getNavigation().stop();
+            fallDistance = 0;
+            if (horizontalCollision) {
+                ledgeTicks = 8;
+                setVelocity(dir.x * 0.2, 0.25, dir.z * 0.2);
+            } else {
+                setVelocity(dir.x * 0.25, ledgeTicks > 4 ? 0.3 : 0.0, dir.z * 0.25);
+                if (--ledgeTicks <= 0) onWall = false;
+            }
+            return;
+        }
 
         if (!hunting || getState() != CHASE) return;
 
