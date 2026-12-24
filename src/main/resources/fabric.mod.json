@@ -1,12 +1,3 @@
-{
-  "schemaVersion": 1,
-  "id": "nightstalker",
-  "version": "1.0.0",
-  "name": "Night Stalker",
-  "environment": "*",
-  "entrypoints": {
-    "main": ["com.nightstalker.NightStalkerMod", "com.nightstalker.RandomSpawner"],
-    "client": ["com.nightstalker.client.NightStalkerClient", "com.nightstalker.client.Jumpscare", "com.nightstalker.client.ChaseSound"]
-  },
-  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" }
-}
+{"schemaVersion":1,"id":"murino","version":"1.0.0","name":"Murino","environment":"*",
+"entrypoints":{"main":["ru.murino.Murino"]},
+"depends":{"fabricloader":">=0.16.0","minecraft":"1.21.1","fabric-api":"*","java":">=21"}}
