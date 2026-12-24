@@ -103,6 +103,7 @@ public class BreakWallGoal extends Goal {
         progress = 0;
         float hardness = mob.getWorld().getBlockState(pos).getHardness(mob.getWorld(), pos);
         needed = 15 + (int) (hardness * 15);
+        if (mob.isPursuing()) needed /= 2;
         mob.getNavigation().stop();
         mob.setState(StalkerEntity.BREAK);
     }

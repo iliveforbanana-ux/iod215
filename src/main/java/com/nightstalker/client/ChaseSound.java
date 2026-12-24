@@ -37,7 +37,7 @@ public class ChaseSound implements ClientModInitializer {
         if (client.player.isCreative() || client.player.isSpectator()) return best;
         for (StalkerEntity e : client.world.getEntitiesByClass(StalkerEntity.class,
                 client.player.getBoundingBox().expand(40),
-                s -> s.isAlive() && s.getState() >= StalkerEntity.CHASE)) {
+                s -> s.isAlive() && s.getState() >= StalkerEntity.CHASE && s.getState() != StalkerEntity.LISTEN)) {
             best = Math.min(best, client.player.distanceTo(e));
         }
         return best;

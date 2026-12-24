@@ -32,7 +32,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
 public class StalkerEntity extends HostileEntity {
-    public static final int CALM = 0, STARE = 1, CHASE = 2, BREAK = 3, SCREAM = 4;
+    public static final int CALM = 0, STARE = 1, CHASE = 2, BREAK = 3, SCREAM = 4, LISTEN = 5;
     private static final TrackedData<Integer> STATE =
             DataTracker.registerData(StalkerEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
@@ -44,6 +44,8 @@ public class StalkerEntity extends HostileEntity {
     public float chase, prevChase, stare, prevStare, smash, prevSmash, scream, prevScream;
     private int screamCooldown;
     private boolean onWall;
+    private BrainGoal brain;
+    public float listen, prevListen;
     private int ledgeTicks; // сколько тиков он переваливается через край
     private int vanishTimer; // тиков до исчезновения после скримера
     private boolean enraged;
@@ -80,6 +82,8 @@ public class StalkerEntity extends HostileEntity {
         builder.add(CLIMBING, false);
     }
 
+    public boolean isPursuing() { return brain.getPhase() == BrainGoal.Phase.PURSUIT; }
+
     public int getState() { return dataTracker.get(STATE); }
     public void setState(int state) { dataTracker.set(STATE, state); }
 
@@ -87,15 +91,13 @@ public class StalkerEntity extends HostileEntity {
     protected void initGoals() {
         goalSelector.add(0, new SwimGoal(this));
         goalSelector.add(0, new ScreamGoal());
-        goalSelector.add(1, new StareGoal());
+        brain = new BrainGoal(this);
+        goalSelector.add(4, brain);
         goalSelector.add(2, new BreakWallGoal(this));
         goalSelector.add(3, new MeleeAttackGoal(this, 1.3, true));
         goalSelector.add(5, new WanderAroundFarGoal(this, 0.55));
         goalSelector.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 32));
         goalSelector.add(7, new LookAroundGoal(this));
-        targetSelector.add(1, new RevengeGoal(this));
-        // false = чует игрока даже сквозь стены
-        targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, false));
     }
 
     @Override
@@ -104,6 +106,8 @@ public class StalkerEntity extends HostileEntity {
         if (getWorld().isClient) {
             int s = getState();
             prevChase = chase; prevStare = stare; prevSmash = smash; prevScream = scream;
+            prevListen = listen;
+            listen += ((s == LISTEN ? 1 : 0) - listen) * 0.15f;
             prevCrouch = crouch; prevCrawl = crawl; prevClimb = climb;
             crouch += ((getPose() == EntityPose.CROUCHING ? 1 : 0) - crouch) * 0.3f;
             crawl += ((getPose() == EntityPose.SWIMMING ? 1 : 0) - crawl) * 0.3f;
@@ -126,13 +130,14 @@ public class StalkerEntity extends HostileEntity {
             discard();
             return;
         }
+        brain.update();
         navigateObstacles();
         PlayerEntity player = getTarget() instanceof PlayerEntity p ? p : null;
 
         if (getTarget() == null) {
             enraged = false;
             stareTicks = 0;
-            setState(CALM);
+            if (getState() != STARE && getState() != LISTEN) setState(CALM);
             // Днём под открытым небом растворяется в дыму
             if (age > 100 && !hasCustomName() && getWorld().isDay()
                     && getWorld().isSkyVisible(getBlockPos()) && random.nextInt(100) == 0) {
@@ -143,7 +148,7 @@ public class StalkerEntity extends HostileEntity {
             return;
         }
 
-        if (getState() != STARE && getState() != BREAK && getState() != SCREAM) setState(CHASE);
+        if (getState() != BREAK && getState() != SCREAM) setState(CHASE);
 
         if (player != null) {
             double dist = distanceTo(player);
@@ -262,7 +267,7 @@ public class StalkerEntity extends HostileEntity {
 
         @Override
         public boolean canStart() {
-            return screamCooldown == 0 && getTarget() instanceof PlayerEntity p
+            return isPursuing() && screamCooldown == 0 && getTarget() instanceof PlayerEntity p
                     && distanceTo(p) < 15 && canSee(p);
         }
 
@@ -305,49 +310,6 @@ public class StalkerEntity extends HostileEntity {
         @Override
         public void stop() {
             setState(getTarget() == null ? CALM : CHASE);
-        }
-
-        @Override
-        public boolean shouldRunEveryTick() { return true; }
-    }
-
-    /** Замирает и смотрит на игрока, наклонив голову, затем срывается с места. */
-    private class StareGoal extends Goal {
-        StareGoal() {
-            setControls(java.util.EnumSet.of(Control.MOVE, Control.LOOK));
-        }
-
-        @Override
-        public boolean canStart() {
-            if (enraged || !(getTarget() instanceof PlayerEntity p)) return false;
-            if (distanceTo(p) > 10 && isWatchedBy(p)) return true;
-            enrage();
-            return false;
-        }
-
-        @Override
-        public boolean shouldContinue() {
-            return !enraged && getTarget() != null && stareTicks < 60
-                    && distanceTo(getTarget()) > 10 && hurtTime == 0;
-        }
-
-        @Override
-        public void start() {
-            stareTicks = 0;
-            getNavigation().stop();
-            setState(STARE);
-            playSound(SoundEvents.ENTITY_ENDERMAN_STARE, 1.0f, 0.5f);
-        }
-
-        @Override
-        public void tick() {
-            stareTicks++;
-            if (getTarget() != null) getLookControl().lookAt(getTarget(), 30, 30);
-        }
-
-        @Override
-        public void stop() {
-            if (getTarget() != null) enrage();
         }
 
         @Override

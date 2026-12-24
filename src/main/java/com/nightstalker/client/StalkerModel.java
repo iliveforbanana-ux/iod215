@@ -259,6 +259,12 @@ public class StalkerModel extends SinglePartEntityModel<StalkerEntity> {
         rightFoot.pitch -= 0.14f * stand;
         leftFoot.pitch -= 0.14f * stand;
 
+        // Прислушивается: медленно водит головой, склонив её набок
+        float listen = MathHelper.lerp(delta, e.prevListen, e.listen);
+        head.yaw += MathHelper.sin(time * 0.08f) * 0.9f * listen;
+        head.roll += 0.45f * listen;
+        chest.pitch += 0.15f * listen;
+
         // Замах и удар
         if (handSwingProgress > 0 || smash > 0.01f) {
             float hit = MathHelper.sin(handSwingProgress * MathHelper.PI);
